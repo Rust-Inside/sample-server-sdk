@@ -2,18 +2,18 @@
 
 [한국어](README.ko.md)
 
-In v0.4.0, `sample-rust-core` serves the profile and report APIs from one Rust executable. [Rust service source](https://github.com/Rust-Inside/sample-rust-core/tree/v0.4.0) · [Server executable and OpenAPI contract](https://github.com/Rust-Inside/sample-rust-core/releases/tag/v0.4.0)
+In v0.5.0, `sample-rust-core` serves the profile and report APIs from one Rust executable. [Rust service source](https://github.com/Rust-Inside/sample-rust-core/tree/v0.5.0) · [Server executable and OpenAPI contract](https://github.com/Rust-Inside/sample-rust-core/releases/tag/v0.5.0)
 
 To run from source, copy `.env.example` to `.env` on the main branch of `sample-rust-core`, set `DATABASE_URL` and `SAMPLE_API_TOKEN`, and run `cargo run --locked`. [Source setup](https://github.com/Rust-Inside/sample-rust-core/blob/main/README.md)
 
-Run the server from main for photo and video attachments. Configure `REPORT_IMAGE_EXTENSIONS` and `REPORT_VIDEO_EXTENSIONS` in `.env`. [Upload settings and example](https://github.com/Rust-Inside/sample-rust-core/blob/main/README.md#attach-photos-and-videos-to-a-report)
+The v0.5.0 server also accepts photo and video attachments. Configure `REPORT_IMAGE_EXTENSIONS` and `REPORT_VIDEO_EXTENSIONS` in `.env`. [Upload settings and example](https://github.com/Rust-Inside/sample-rust-core/blob/main/README.md#attach-photos-and-videos-to-a-report)
 
 ## Run on x86-64 Linux
 
 ```sh
-curl -fLO https://github.com/Rust-Inside/sample-rust-core/releases/download/v0.4.0/sample-rust-core-server-x86_64-unknown-linux-gnu-0.4.0.tar.gz
-tar -xzf sample-rust-core-server-x86_64-unknown-linux-gnu-0.4.0.tar.gz
-export REPORT_DATABASE="$PWD/reports.sqlite"
+curl -fLO https://github.com/Rust-Inside/sample-rust-core/releases/download/v0.5.0/sample-rust-core-server-x86_64-unknown-linux-gnu-0.5.0.tar.gz
+tar -xzf sample-rust-core-server-x86_64-unknown-linux-gnu-0.5.0.tar.gz
+export DATABASE_URL=sqlite://./reports.sqlite
 export SAMPLE_API_TOKEN="$(openssl rand -hex 24)"
 ./sample-rust-core
 ```

@@ -2,18 +2,18 @@
 
 [English](README.md)
 
-v0.4.0의 `sample-rust-core` 실행 파일 하나가 프로필 조회와 게시물 신고를 처리합니다. [Rust 서비스 코드](https://github.com/Rust-Inside/sample-rust-core/tree/v0.4.0) · [서버 실행 파일과 OpenAPI 명세](https://github.com/Rust-Inside/sample-rust-core/releases/tag/v0.4.0)
+v0.5.0의 `sample-rust-core` 실행 파일 하나가 프로필 조회와 게시물 신고를 처리합니다. [Rust 서비스 코드](https://github.com/Rust-Inside/sample-rust-core/tree/v0.5.0) · [서버 실행 파일과 OpenAPI 명세](https://github.com/Rust-Inside/sample-rust-core/releases/tag/v0.5.0)
 
 서버 소스를 실행하려면 `sample-rust-core`의 main에서 `.env.example`을 `.env`로 복사하세요. `DATABASE_URL`과 `SAMPLE_API_TOKEN`을 채우고 `cargo run --locked`를 실행하면 됩니다. [소스 실행 가이드](https://github.com/Rust-Inside/sample-rust-core/blob/main/README.ko.md)
 
-사진·동영상 첨부는 main 소스 서버에서 실행하세요. `.env`의 `REPORT_IMAGE_EXTENSIONS`와 `REPORT_VIDEO_EXTENSIONS`로 허용 형식을 설정합니다. [첨부 설정과 호출 예제](https://github.com/Rust-Inside/sample-rust-core/blob/main/README.ko.md#신고에-사진동영상-첨부)
+v0.5.0 실행 파일은 사진·동영상 첨부도 처리합니다. `.env`의 `REPORT_IMAGE_EXTENSIONS`와 `REPORT_VIDEO_EXTENSIONS`로 허용 형식을 설정합니다. [첨부 설정과 호출 예제](https://github.com/Rust-Inside/sample-rust-core/blob/main/README.ko.md#신고에-사진동영상-첨부)
 
 ## Linux x86-64에서 실행
 
 ```sh
-curl -fLO https://github.com/Rust-Inside/sample-rust-core/releases/download/v0.4.0/sample-rust-core-server-x86_64-unknown-linux-gnu-0.4.0.tar.gz
-tar -xzf sample-rust-core-server-x86_64-unknown-linux-gnu-0.4.0.tar.gz
-export REPORT_DATABASE="$PWD/reports.sqlite"
+curl -fLO https://github.com/Rust-Inside/sample-rust-core/releases/download/v0.5.0/sample-rust-core-server-x86_64-unknown-linux-gnu-0.5.0.tar.gz
+tar -xzf sample-rust-core-server-x86_64-unknown-linux-gnu-0.5.0.tar.gz
+export DATABASE_URL=sqlite://./reports.sqlite
 export SAMPLE_API_TOKEN="$(openssl rand -hex 24)"
 ./sample-rust-core
 ```

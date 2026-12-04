@@ -20,7 +20,7 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/server.tar.gz" \
-            https://github.com/Rust-Inside/sample-rust-core/releases/download/v0.4.0/sample-rust-core-server-x86_64-unknown-linux-gnu-0.4.0.tar.gz
+            https://github.com/Rust-Inside/sample-rust-core/releases/download/v0.5.0/sample-rust-core-server-x86_64-unknown-linux-gnu-0.5.0.tar.gz
           tar -xzf "$RUNNER_TEMP/server.tar.gz" -C "$RUNNER_TEMP"
           export SAMPLE_API_TOKEN="$(openssl rand -hex 24)" REPORT_DATABASE="$RUNNER_TEMP/reports.sqlite"
           "$RUNNER_TEMP/sample-rust-core" > "$RUNNER_TEMP/server.log" &
@@ -33,12 +33,24 @@ jobs:
           done
           bash example/report.sh > "$RUNNER_TEMP/responses.jsonl"
           python3 - <<'PY'
-          import json, os, sqlite3
+          import base64, json, os, sqlite3
+          from urllib.request import Request, urlopen
           from pathlib import Path
           responses = Path(os.environ['RUNNER_TEMP'], 'responses.jsonl').read_text().splitlines()
           profile, receipt = map(json.loads, responses)
           assert profile['display_name'] == 'Martin'
+          origin = os.environ['SAMPLE_API_ORIGIN']
+          auth = {'Authorization': 'Bearer ' + os.environ['SAMPLE_API_TOKEN']}
+          with urlopen(Request(origin + '/v1/upload-policy', headers=auth)) as response:
+              assert 'png' in json.load(response)['image_extensions']
+          png = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAIklEQVR4nGO0yTvBQApgIkk1w6gG4gATkergYFQDMYBkDQCd/AGS2WPedAAAAABJRU5ErkJggg==')
+          url = origin + '/v1/reports/' + receipt['report_id'] + '/attachments?filename=photo.png'
+          with urlopen(Request(url, data=png, headers=auth | {'Content-Type': 'application/octet-stream'})) as response:
+              assert response.status == 201
+              attachment = json.load(response)['attachment_id']
           with sqlite3.connect(os.environ['REPORT_DATABASE']) as db:
               row = db.execute('SELECT report_id, reporter_id, target_id, reason FROM reports').fetchone()
+              media = db.execute('SELECT report_id, content FROM report_attachments WHERE id=?', (attachment,)).fetchone()
+          assert media == (receipt['report_id'], png)
           assert row == (receipt['report_id'], profile['handle'], 'post-42', 'SPAM')
           PY
