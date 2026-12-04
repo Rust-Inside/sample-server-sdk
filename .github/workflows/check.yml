@@ -20,7 +20,7 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/server.tar.gz" \
-            https://github.com/Rust-Inside/sample-rust-core/releases/download/v0.3.0/sample-rust-core-server-x86_64-unknown-linux-gnu-0.3.0.tar.gz
+            https://github.com/Rust-Inside/sample-rust-core/releases/download/v0.4.0/sample-rust-core-server-x86_64-unknown-linux-gnu-0.4.0.tar.gz
           tar -xzf "$RUNNER_TEMP/server.tar.gz" -C "$RUNNER_TEMP"
           export SAMPLE_API_TOKEN="$(openssl rand -hex 24)" REPORT_DATABASE="$RUNNER_TEMP/reports.sqlite"
           "$RUNNER_TEMP/sample-rust-core" > "$RUNNER_TEMP/server.log" &
