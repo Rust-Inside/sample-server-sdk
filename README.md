@@ -1,62 +1,28 @@
-# Sample Rust Core · Kotlin/JVM SDK
+# Run the sample Rust server
 
 [한국어](README.ko.md)
 
-A Kotlin/Spring server uses this SDK to build the profile response for `GET /v1/me`. Your server authenticates the request and looks up the account. The Rust library chooses the display name and serializes the response. Rust Inside builds the SDK and publishes it here as a JAR. [Rust implementation](https://github.com/Rust-Inside/sample-rust-core/blob/v0.2.0/src/api.rs)
+Starting with v0.3.0, one Rust executable from `sample-rust-core` handles profiles and reports. Use this repository to run the server and exercise its HTTP API. [Rust service source](https://github.com/Rust-Inside/sample-rust-core/tree/v0.3.0) · [Server executable and OpenAPI contract](https://github.com/Rust-Inside/sample-rust-core/releases/tag/v0.3.0)
 
-The JAR requires JVM 17 or later. It includes native libraries for Linux with glibc on x86-64 and ARM64, and for development on Apple Silicon Macs.
+## Run on x86-64 Linux
 
-## Install with Gradle
-
-Gradle can download the JAR and its Ivy descriptor directly from GitHub Releases. Add the following Ivy repository to `dependencyResolutionManagement.repositories` in `settings.gradle.kts`. Include `mavenCentral()` in the same block for Kotlin, coroutines, and JNA. [Release v0.2.0](https://github.com/Rust-Inside/sample-server-sdk/releases/tag/v0.2.0)
-
-```kotlin
-ivy {
-    url = uri("https://github.com/Rust-Inside/sample-server-sdk/releases/download")
-    patternLayout {
-        ivy("v[revision]/[module]-[revision].xml")
-        artifact("v[revision]/[artifact]-[revision].[ext]")
-    }
-    metadataSources { ivyDescriptor() }
-    content { includeModule("dev.rustinside.sample_rust_coresdk", "sample-rust-core-jvm") }
-}
+```sh
+curl -fLO https://github.com/Rust-Inside/sample-rust-core/releases/download/v0.3.0/sample-rust-core-server-x86_64-unknown-linux-gnu-0.3.0.tar.gz
+tar -xzf sample-rust-core-server-x86_64-unknown-linux-gnu-0.3.0.tar.gz
+export SAMPLE_API_TOKEN="$(openssl rand -hex 24)"
+./sample-rust-core
 ```
 
-Add the SDK dependency to the server module's `build.gradle.kts`.
+To run from source on macOS or another Rust host, check out the service’s `v0.3.0` tag, set the token and run `cargo run --locked`. [Source setup](https://github.com/Rust-Inside/sample-rust-core/blob/v0.3.0/README.md)
 
-```kotlin
-dependencies {
-    implementation("dev.rustinside.sample_rust_coresdk:sample-rust-core-jvm:0.2.0")
-}
+## Call the server
+
+Set the same `SAMPLE_API_TOKEN` in another terminal and run from this repository:
+
+```sh
+bash example/report.sh
 ```
 
-## Return the signed-in user's profile
+`POST /rpc/getMe` returns the demo profile. `POST /rpc/report` returns the receipt for the saved report. The example uses `http://127.0.0.1:8080` by default; set `SAMPLE_API_ORIGIN` to change it. SQLite stores reports in `reports.sqlite` in the server’s working directory.
 
-Declare `GET /v1/me` in your Spring controller and configure Spring Security to require authentication for that route. In this example, your application provides `AccountService.requireByUsername` to look up the authenticated account. The controller sends the JSON returned by `meResponseJson()`.
-
-```kotlin
-import dev.rustinside.sample_rust_coresdk.meResponseJson
-import java.security.Principal
-import org.springframework.http.MediaType
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.RestController
-
-@RestController
-class ProfileController(private val accounts: AccountService) {
-    @GetMapping("/v1/me", produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun getMe(principal: Principal): String {
-        val account = accounts.requireByUsername(principal.name)
-        return meResponseJson(account.id, account.handle, account.nickname)
-    }
-}
-```
-
-The Rust client keeps the request path in a private constant. The earlier `v0.1.0` JAR also exposed `mePath()`.
-
-If the nickname is empty, the library uses the handle as the display name. For example, `meResponseJson("u42", "martin", "")` returns `{"id":"u42","handle":"martin","displayName":"@martin"}`.
-
-If your service calls a separate account server, create an `AccountClient(apiOrigin, authorization)` and call `account.getMe()` from a coroutine.
-
-## License
-
-[MIT](LICENSE)
+For the JVM JAR used by older Kotlin/Spring services, see the [v0.2.0 guide](https://github.com/Rust-Inside/sample-server-sdk/blob/v0.2.0/README.md). [MIT](LICENSE)

@@ -1,62 +1,28 @@
-# Sample Rust Core · Kotlin/JVM SDK
+# 샘플 Rust 서버 실행하기
 
 [English](README.md)
 
-Kotlin/Spring 서버는 이 SDK로 `GET /v1/me`의 프로필 응답을 만듭니다. 서버가 요청을 인증하고 계정을 조회하면, Rust 라이브러리가 표시 이름을 정하고 응답을 JSON으로 직렬화합니다. Rust Inside가 SDK를 빌드해 이 저장소에 JAR로 배포합니다. [Rust 구현](https://github.com/Rust-Inside/sample-rust-core/blob/v0.2.0/src/api.rs)
+v0.3.0부터 프로필 조회와 신고 처리는 `sample-rust-core`의 Rust 실행 파일 하나에서 동작합니다. 이 저장소에서는 서버를 실행하고 HTTP로 호출하는 방법을 확인할 수 있습니다. [Rust 서비스 코드](https://github.com/Rust-Inside/sample-rust-core/tree/v0.3.0) · [서버 실행 파일과 OpenAPI 명세](https://github.com/Rust-Inside/sample-rust-core/releases/tag/v0.3.0)
 
-JVM 17 이상이 필요합니다. JAR에는 Linux(glibc) x86-64·ARM64용 네이티브 라이브러리와 Apple Silicon Mac에서 개발할 때 쓸 라이브러리가 들어 있습니다.
+## Linux x86-64에서 실행
 
-## Gradle에 추가하기
-
-Gradle이 GitHub Releases에서 JAR과 Ivy 메타데이터를 직접 받습니다. `settings.gradle.kts`의 `dependencyResolutionManagement.repositories`에 아래 Ivy 저장소를 추가하세요. 같은 블록에 `mavenCentral()`도 있어야 Kotlin, 코루틴, JNA 의존성을 받을 수 있습니다. [v0.2.0 릴리스](https://github.com/Rust-Inside/sample-server-sdk/releases/tag/v0.2.0)
-
-```kotlin
-ivy {
-    url = uri("https://github.com/Rust-Inside/sample-server-sdk/releases/download")
-    patternLayout {
-        ivy("v[revision]/[module]-[revision].xml")
-        artifact("v[revision]/[artifact]-[revision].[ext]")
-    }
-    metadataSources { ivyDescriptor() }
-    content { includeModule("dev.rustinside.sample_rust_coresdk", "sample-rust-core-jvm") }
-}
+```sh
+curl -fLO https://github.com/Rust-Inside/sample-rust-core/releases/download/v0.3.0/sample-rust-core-server-x86_64-unknown-linux-gnu-0.3.0.tar.gz
+tar -xzf sample-rust-core-server-x86_64-unknown-linux-gnu-0.3.0.tar.gz
+export SAMPLE_API_TOKEN="$(openssl rand -hex 24)"
+./sample-rust-core
 ```
 
-서버 모듈의 `build.gradle.kts`에 SDK 의존성을 추가합니다.
+macOS 등에서 소스로 실행하려면 서비스의 `v0.3.0` 태그를 체크아웃하고 같은 토큰을 설정한 뒤 `cargo run --locked`를 실행하세요. [소스 실행 가이드](https://github.com/Rust-Inside/sample-rust-core/blob/v0.3.0/README.ko.md)
 
-```kotlin
-dependencies {
-    implementation("dev.rustinside.sample_rust_coresdk:sample-rust-core-jvm:0.2.0")
-}
+## 서버 호출
+
+다른 터미널에 같은 `SAMPLE_API_TOKEN`을 설정하고 이 저장소에서 실행합니다.
+
+```sh
+bash example/report.sh
 ```
 
-## 로그인한 사용자의 프로필 응답
+`POST /rpc/getMe`가 테스트 사용자의 프로필을, `POST /rpc/report`가 저장된 신고의 접수증을 반환합니다. 기본 서버 주소는 `http://127.0.0.1:8080`이며 예제에서는 `SAMPLE_API_ORIGIN`으로 바꿀 수 있습니다. DB 기본 경로는 서버 실행 디렉터리의 `reports.sqlite`입니다.
 
-Spring 컨트롤러에 `GET /v1/me`를 선언하고, Spring Security에서 이 경로에 인증을 요구하도록 설정하세요. 예제의 `AccountService.requireByUsername`은 앱에서 구현하는 계정 조회 메서드입니다. 컨트롤러는 인증된 계정의 데이터를 `meResponseJson()`에 넘겨 JSON 응답을 보냅니다.
-
-```kotlin
-import dev.rustinside.sample_rust_coresdk.meResponseJson
-import java.security.Principal
-import org.springframework.http.MediaType
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.RestController
-
-@RestController
-class ProfileController(private val accounts: AccountService) {
-    @GetMapping("/v1/me", produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun getMe(principal: Principal): String {
-        val account = accounts.requireByUsername(principal.name)
-        return meResponseJson(account.id, account.handle, account.nickname)
-    }
-}
-```
-
-Rust 클라이언트는 요청 경로를 내부 상수로 관리합니다. 이전 `v0.1.0` JAR에는 `mePath()` 메서드도 있었습니다.
-
-닉네임이 비어 있으면 핸들이 표시 이름이 됩니다. 예를 들어 `meResponseJson("u42", "martin", "")`은 `{"id":"u42","handle":"martin","displayName":"@martin"}`을 반환합니다.
-
-다른 계정 서버에 요청을 보내는 서비스라면 `AccountClient(apiOrigin, authorization)`을 만들고 코루틴에서 `account.getMe()`를 호출하세요.
-
-## 라이선스
-
-[MIT](LICENSE)
+기존 Kotlin/Spring 서비스에 설치한 JVM JAR의 가이드는 [v0.2.0 문서](https://github.com/Rust-Inside/sample-server-sdk/blob/v0.2.0/README.ko.md)에서 확인하세요. [MIT](LICENSE)
