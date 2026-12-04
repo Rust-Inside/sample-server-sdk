@@ -4,16 +4,17 @@
 
 In v0.4.0, `sample-rust-core` serves the profile and report APIs from one Rust executable. [Rust service source](https://github.com/Rust-Inside/sample-rust-core/tree/v0.4.0) · [Server executable and OpenAPI contract](https://github.com/Rust-Inside/sample-rust-core/releases/tag/v0.4.0)
 
+To run from source, copy `.env.example` to `.env` on the main branch of `sample-rust-core`, set `DATABASE_URL` and `SAMPLE_API_TOKEN`, and run `cargo run --locked`. [Source setup](https://github.com/Rust-Inside/sample-rust-core/blob/main/README.md)
+
 ## Run on x86-64 Linux
 
 ```sh
 curl -fLO https://github.com/Rust-Inside/sample-rust-core/releases/download/v0.4.0/sample-rust-core-server-x86_64-unknown-linux-gnu-0.4.0.tar.gz
 tar -xzf sample-rust-core-server-x86_64-unknown-linux-gnu-0.4.0.tar.gz
+export REPORT_DATABASE="$PWD/reports.sqlite"
 export SAMPLE_API_TOKEN="$(openssl rand -hex 24)"
 ./sample-rust-core
 ```
-
-On macOS or another Rust host, check out `v0.4.0`, set the token and run `cargo run --locked`. [Source setup](https://github.com/Rust-Inside/sample-rust-core/blob/v0.4.0/README.md)
 
 ## Call the server
 

@@ -4,16 +4,17 @@
 
 v0.4.0의 `sample-rust-core` 실행 파일 하나가 프로필 조회와 게시물 신고를 처리합니다. [Rust 서비스 코드](https://github.com/Rust-Inside/sample-rust-core/tree/v0.4.0) · [서버 실행 파일과 OpenAPI 명세](https://github.com/Rust-Inside/sample-rust-core/releases/tag/v0.4.0)
 
+서버 소스를 실행하려면 `sample-rust-core`의 main에서 `.env.example`을 `.env`로 복사하세요. `DATABASE_URL`과 `SAMPLE_API_TOKEN`을 채우고 `cargo run --locked`를 실행하면 됩니다. [소스 실행 가이드](https://github.com/Rust-Inside/sample-rust-core/blob/main/README.ko.md)
+
 ## Linux x86-64에서 실행
 
 ```sh
 curl -fLO https://github.com/Rust-Inside/sample-rust-core/releases/download/v0.4.0/sample-rust-core-server-x86_64-unknown-linux-gnu-0.4.0.tar.gz
 tar -xzf sample-rust-core-server-x86_64-unknown-linux-gnu-0.4.0.tar.gz
+export REPORT_DATABASE="$PWD/reports.sqlite"
 export SAMPLE_API_TOKEN="$(openssl rand -hex 24)"
 ./sample-rust-core
 ```
-
-macOS 등에서는 `v0.4.0` 소스를 받아 토큰을 설정하고 `cargo run --locked`를 실행하세요. [소스 실행 가이드](https://github.com/Rust-Inside/sample-rust-core/blob/v0.4.0/README.ko.md)
 
 ## 서버 호출
 
