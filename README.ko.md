@@ -4,6 +4,8 @@
 
 v0.3.0부터 `sample-rust-core` 실행 파일 하나가 프로필 조회와 게시물 신고를 처리합니다. [Rust 서비스 코드](https://github.com/Rust-Inside/sample-rust-core/tree/v0.3.0) · [서버 실행 파일과 OpenAPI 명세](https://github.com/Rust-Inside/sample-rust-core/releases/tag/v0.3.0)
 
+앱과 서버가 신고 규칙을 공유하는 예제는 [서버 main 브랜치](https://github.com/Rust-Inside/sample-rust-core/blob/main/README.ko.md)에서 실행하세요. 아래 실행 파일은 v0.3.0입니다.
+
 ## Linux x86-64에서 실행
 
 ```sh

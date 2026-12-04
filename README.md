@@ -4,6 +4,8 @@
 
 Since v0.3.0, `sample-rust-core` serves the profile and report APIs from one Rust executable. [Rust service source](https://github.com/Rust-Inside/sample-rust-core/tree/v0.3.0) · [Server executable and OpenAPI contract](https://github.com/Rust-Inside/sample-rust-core/releases/tag/v0.3.0)
 
+For the shared app/server report rule, run the [server from main](https://github.com/Rust-Inside/sample-rust-core/blob/main/README.md). The binary below is v0.3.0.
+
 ## Run on x86-64 Linux
 
 ```sh
