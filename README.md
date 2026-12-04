@@ -6,6 +6,8 @@ In v0.4.0, `sample-rust-core` serves the profile and report APIs from one Rust e
 
 To run from source, copy `.env.example` to `.env` on the main branch of `sample-rust-core`, set `DATABASE_URL` and `SAMPLE_API_TOKEN`, and run `cargo run --locked`. [Source setup](https://github.com/Rust-Inside/sample-rust-core/blob/main/README.md)
 
+Run the server from main for photo and video attachments. Configure `REPORT_IMAGE_EXTENSIONS` and `REPORT_VIDEO_EXTENSIONS` in `.env`. [Upload settings and example](https://github.com/Rust-Inside/sample-rust-core/blob/main/README.md#attach-photos-and-videos-to-a-report)
+
 ## Run on x86-64 Linux
 
 ```sh
